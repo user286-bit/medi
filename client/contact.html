@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrowdCare – Contact Us</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/navbar.css"/>
+  <style>
+    .contact-info-card {
+      background:white;
+      border-radius:16px;
+      padding:20px;
+      margin-bottom:16px;
+      box-shadow:var(--shadow);
+      display:flex;
+      align-items:center;
+      gap:14px;
+      text-decoration:none;
+      color:var(--text);
+      transition:all 0.2s;
+      animation:fadeIn 0.35s ease both;
+    }
+    .contact-info-card:hover {
+      transform:translateY(-2px);
+      box-shadow:var(--shadow-lg);
+    }
+    .ci-icon {
+      width:46px; height:46px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:22px;
+      flex-shrink:0;
+    }
+    .ci-label { font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .ci-val   { font-size:14px; font-weight:700; margin-top:2px; }
+
+    .form-card {
+      background:white;
+      border-radius:16px;
+      padding:22px;
+      margin-bottom:20px;
+      box-shadow:var(--shadow);
+    }
+    .form-card h3 { font-size:16px; font-weight:700; margin-bottom:16px; }
+
+    .form-group { margin-bottom:14px; }
+    .form-group label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+
+    textarea.input { resize:vertical; min-height:100px; }
+
+    select.input { appearance:none; cursor:pointer; }
+
+    .submit-btn {
+      width:100%;
+      padding:14px;
+      background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color:white;
+      border:none;
+      border-radius:14px;
+      font-family:var(--font);
+      font-weight:700;
+      font-size:15px;
+      cursor:pointer;
+      transition:all 0.2s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    .submit-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(14,165,233,0.35); }
+    .submit-btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+
+    /* Success message */
+    .success-banner {
+      display:none;
+      background:#f0fdf4;
+      border:2px solid #bbf7d0;
+      border-radius:14px;
+      padding:16px;
+      text-align:center;
+      margin-bottom:16px;
+    }
+    .success-banner.show { display:block; animation:fadeIn 0.3s ease; }
+    .success-banner p { font-size:14px; font-weight:600; color:#15803d; }
+
+    .faq-item {
+      background:white;
+      border-radius:14px;
+      padding:0;
+      margin-bottom:10px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+    .faq-q {
+      padding:16px;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .faq-q .arrow { transition:transform 0.2s; }
+    .faq-q.open .arrow { transform:rotate(180deg); }
+    .faq-a {
+      max-height:0;
+      overflow:hidden;
+      transition:max-height 0.35s ease, padding 0.2s;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.6;
+      padding:0 16px;
+    }
+    .faq-a.open { max-height:200px; padding:0 16px 16px; }
+  </style>
+</head>
+<body>
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="load-icon">📞</div>
+    <p>Loading...</p>
+  </div>
+
+  <div id="mainContent" style="display:none;">
+  <div class="page-container">
+
+    <!-- Hero -->
+    <div class="hero-gradient">
+      <div style="position:relative;z-index:1;">
+        <div style="font-size:13px;opacity:.85;margin-bottom:4px;">📞 Get in Touch</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:4px;">Contact Us</div>
+        <div style="font-size:13px;opacity:.8;">We're here to help. Reach out anytime.</div>
+      </div>
+    </div>
+
+    <!-- Contact info cards -->
+    <div class="section-label">Reach Us Directly</div>
+    <a href="tel:+919876543210" class="contact-info-card">
+      <div class="ci-icon" style="background:#e0f2fe;">📞</div>
+      <div>
+        <div class="ci-label">Phone</div>
+        <div class="ci-val">+91 98765 43210</div>
+      </div>
+    </a>
+    <a href="mailto:support@crowdcare.in" class="contact-info-card">
+      <div class="ci-icon" style="background:#fef9c3;">✉️</div>
+      <div>
+        <div class="ci-label">Email</div>
+        <div class="ci-val">support@crowdcare.in</div>
+      </div>
+    </a>
+    <div class="contact-info-card">
+      <div class="ci-icon" style="background:#dcfce7;">🕘</div>
+      <div>
+        <div class="ci-label">Support Hours</div>
+        <div class="ci-val">Mon–Sat, 9 AM – 6 PM</div>
+      </div>
+    </div>
+    <div class="contact-info-card">
+      <div class="ci-icon" style="background:#f3e8ff;">📍</div>
+      <div>
+        <div class="ci-label">Office Address</div>
+        <div class="ci-val">12 Tech Park, Chennai – 600001</div>
+      </div>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="section-label">Send a Message</div>
+    <div class="success-banner" id="successBanner">
+      <p>✅ Message sent! We'll get back to you within 24 hours.</p>
+    </div>
+
+    <div class="form-card">
+      <h3>📝 Drop us a message</h3>
+
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" class="input" id="cName" placeholder="Enter your name"/>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" class="input" id="cEmail" placeholder="your@email.com"/>
+      </div>
+      <div class="form-group">
+        <label>Topic</label>
+        <select class="input" id="cTopic">
+          <option value="">Select a topic</option>
+          <option>Hospital crowd data issue</option>
+          <option>Technical bug / error</option>
+          <option>Admin access request</option>
+          <option>Feature suggestion</option>
+          <option>General inquiry</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Message</label>
+        <textarea class="input" id="cMessage" placeholder="Tell us how we can help..."></textarea>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="sendMessage()">
+        <span>📤</span> Send Message
+      </button>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section-label">Frequently Asked Questions</div>
+    <div class="stagger">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          How often is crowd data updated?
+          <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">
+          Crowd levels are manually updated by hospital staff whenever there is a significant change. In most hospitals, this is updated every 1–2 hours during working hours.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          How do I become an admin for my hospital?
+          <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">
+          Contact us using the form above with your hospital name, your designation, and your Gmail address. We'll verify and grant you admin access within 48 hours.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Is my personal data safe?
+          <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">
+          Yes. We only use your Google account for login and display your name and photo. We do not store any sensitive personal data. All data is secured with Firebase.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Can I add a hospital that's not listed?
+          <span class="arrow">▾</span>
+        </div>
+        <div class="faq-a">
+          Yes! Send us the hospital name, address, and phone number through the contact form and we'll add it to the system.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">🏥 CrowdCare</div>
+      <div class="footer-tagline">Smarter hospital visits, less waiting.</div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="hospital-check.html">Hospital Check</a>
+        <a href="suggestions.html">Suggestions</a>
+        <a href="profile.html">Profile</a>
+      </div>
+      <hr class="footer-divider"/>
+      <div class="footer-copy">© 2024 CrowdCare · support@crowdcare.in · +91 98765 43210</div>
+    </div>
+  </footer>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script>
+    injectNavbar("contact");
+
+    auth.onAuthStateChanged(user => {
+      if (!user) return;
+      document.getElementById("loadingScreen").style.display = "none";
+      document.getElementById("mainContent").style.display   = "block";
+      // Pre-fill email
+      document.getElementById("cName").value  = user.displayName || "";
+      document.getElementById("cEmail").value = user.email || "";
+    });
+
+    function sendMessage() {
+      const name    = document.getElementById("cName").value.trim();
+      const email   = document.getElementById("cEmail").value.trim();
+      const topic   = document.getElementById("cTopic").value;
+      const message = document.getElementById("cMessage").value.trim();
+
+      if (!name || !email || !topic || !message) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Sending...`;
+
+      // Save to Firestore
+      db.collection("messages").add({
+        name, email, topic, message,
+        sentAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(() => {
+        btn.disabled = false;
+        btn.innerHTML = `<span>📤</span> Send Message`;
+        document.getElementById("cTopic").value   = "";
+        document.getElementById("cMessage").value = "";
+        document.getElementById("successBanner").classList.add("show");
+        setTimeout(() => document.getElementById("successBanner").classList.remove("show"), 4000);
+      }).catch(err => {
+        btn.disabled = false;
+        btn.innerHTML = `<span>📤</span> Send Message`;
+        alert("Error sending: " + err.message);
+      });
+    }
+
+    function toggleFaq(el) {
+      const answer = el.nextElementSibling;
+      const isOpen = el.classList.contains("open");
+
+      // Close all
+      document.querySelectorAll(".faq-q").forEach(q => q.classList.remove("open"));
+      document.querySelectorAll(".faq-a").forEach(a => a.classList.remove("open"));
+
+      // Toggle clicked
+      if (!isOpen) {
+        el.classList.add("open");
+        answer.classList.add("open");
+      }
+    }
+  </script>
+</body>
+</html>

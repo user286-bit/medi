@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrowdCare – Suggestions</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/navbar.css"/>
+  <style>
+    /* ── Top pick card ── */
+    .top-pick {
+      background:linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius:20px;
+      padding:22px;
+      color:white;
+      margin-bottom:20px;
+      position:relative;
+      overflow:hidden;
+      box-shadow:0 8px 28px rgba(34,197,94,0.3);
+      animation:fadeIn 0.4s ease both;
+    }
+    .top-pick::after {
+      content:'🏆';
+      position:absolute;
+      right:16px; top:16px;
+      font-size:40px;
+      opacity:0.25;
+    }
+    .top-pick-label {
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:1.5px;
+      text-transform:uppercase;
+      opacity:0.85;
+      margin-bottom:6px;
+    }
+    .top-pick-name { font-size:20px; font-weight:800; margin-bottom:4px; }
+    .top-pick-addr { font-size:13px; opacity:0.85; margin-bottom:12px; }
+    .top-pick-meta {
+      display:flex; gap:10px;
+    }
+    .pick-chip {
+      background:rgba(255,255,255,0.25);
+      padding:5px 12px;
+      border-radius:99px;
+      font-size:12px;
+      font-weight:600;
+    }
+    .top-pick-btn {
+      margin-top:16px;
+      width:100%;
+      padding:12px;
+      background:white;
+      color:#16a34a;
+      border:none;
+      border-radius:12px;
+      font-family:var(--font);
+      font-weight:700;
+      font-size:14px;
+      cursor:pointer;
+      transition:all 0.2s;
+    }
+    .top-pick-btn:hover { transform:scale(1.02); }
+
+    /* ── Rank list ── */
+    .rank-item {
+      background:white;
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:12px;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      box-shadow:var(--shadow);
+      cursor:pointer;
+      transition:all 0.2s;
+      animation:fadeIn 0.35s ease both;
+    }
+    .rank-item:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+
+    .rank-num {
+      width:36px; height:36px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      font-size:15px;
+      flex-shrink:0;
+    }
+    .rank-num.r1 { background:#fef9c3; color:#92400e; }
+    .rank-num.r2 { background:#f0f9ff; color:#0284c7; }
+    .rank-num.r3 { background:#f0fdf4; color:#15803d; }
+    .rank-num.rn { background:#f8fafc; color:#64748b; }
+
+    .rank-info { flex:1; }
+    .rank-name { font-size:14px; font-weight:700; }
+    .rank-addr { font-size:11px; color:var(--muted); margin-top:1px; }
+    .rank-wait { font-size:11px; color:var(--primary); font-weight:600; margin-top:3px; }
+    .rank-updated { font-size:10px; color:#94a3b8; margin-top:2px; }
+
+    .rank-right { text-align:right; }
+
+    /* ── Tips section ── */
+    .tip-card {
+      background:white;
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:10px;
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      box-shadow:var(--shadow);
+    }
+    .tip-icon {
+      font-size:22px;
+      width:40px; height:40px;
+      background:var(--bg);
+      border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .tip-title { font-size:13px; font-weight:700; }
+    .tip-desc  { font-size:12px; color:var(--muted); margin-top:2px; line-height:1.5; }
+
+    /* ── Availability bar ── */
+    .avail-section {
+      background:white;
+      border-radius:16px;
+      padding:18px;
+      margin-bottom:24px;
+      box-shadow:var(--shadow);
+    }
+    .avail-row {
+      display:flex; align-items:center; gap:10px;
+      padding:6px 0;
+      border-bottom:1px solid var(--border);
+    }
+    .avail-row:last-child { border-bottom:none; }
+    .avail-name { flex:1; font-size:13px; font-weight:500; }
+    .avail-bar-bg {
+      width:100px;
+      height:6px;
+      background:var(--border);
+      border-radius:99px;
+      overflow:hidden;
+    }
+    .avail-bar-fill {
+      height:100%;
+      border-radius:99px;
+    }
+    .avail-pct { font-size:11px; color:var(--muted); width:32px; text-align:right; }
+  </style>
+</head>
+<body>
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="load-icon">💡</div>
+    <p>Finding best hospitals...</p>
+  </div>
+
+  <div id="mainContent" style="display:none;">
+  <div class="page-container">
+
+    <!-- Hero -->
+    <div class="hero-gradient">
+      <div style="position:relative;z-index:1;">
+        <div style="font-size:13px;opacity:.85;margin-bottom:4px;">💡 Smart Suggestions</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:4px;">Least Crowded Hospitals</div>
+        <div style="font-size:13px;opacity:.8;">Ranked by current crowd level for your convenience</div>
+      </div>
+    </div>
+
+    <!-- Top pick -->
+    <div class="section-label">🏆 Best Choice Right Now</div>
+    <div id="topPickContainer"></div>
+
+    <!-- Ranked list -->
+    <div class="section-label">All Hospitals – Best First</div>
+    <div id="rankedList" class="stagger"></div>
+
+    <!-- Availability chart -->
+    <div class="section-label">Crowd Overview</div>
+    <div class="avail-section" id="availChart"></div>
+
+    <!-- Tips -->
+    <div class="section-label">💡 Visit Tips</div>
+    <div class="stagger">
+      <div class="tip-card">
+        <div class="tip-icon">🕗</div>
+        <div>
+          <div class="tip-title">Best Hours to Visit</div>
+          <div class="tip-desc">Most hospitals are least crowded between 8–9 AM and after 4 PM. Avoid 10 AM–12 PM.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📅</div>
+        <div>
+          <div class="tip-title">Best Days of the Week</div>
+          <div class="tip-desc">Tuesdays and Thursdays tend to be less busy than Mondays and Fridays.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📋</div>
+        <div>
+          <div class="tip-title">Carry Documents Ready</div>
+          <div class="tip-desc">Keep your Aadhar, insurance card, and previous prescriptions ready to save time.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💊</div>
+        <div>
+          <div class="tip-title">Call Ahead for Appointments</div>
+          <div class="tip-desc">Many hospitals allow phone appointments. Call before visiting to reduce wait time.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">🏥 CrowdCare</div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="hospital-check.html">Hospital Check</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+      <hr class="footer-divider"/>
+      <div class="footer-copy">© 2024 CrowdCare. All rights reserved.</div>
+    </div>
+  </footer>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/hospitals.js"></script>
+  <script>
+    injectNavbar("suggestions");
+
+    // Sort order: low first, medium, high last
+    const crowdOrder = { low:0, medium:1, high:2 };
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) return;
+
+      document.getElementById("loadingScreen").style.display = "none";
+      document.getElementById("mainContent").style.display   = "block";
+
+      await seedHospitalsIfEmpty();
+
+      listenToHospitals((hospitals) => {
+        const sorted = [...hospitals].sort((a,b) => crowdOrder[a.crowd] - crowdOrder[b.crowd]);
+        renderSuggestions(sorted);
+      });
+    });
+
+    function renderSuggestions(sorted) {
+      // Top pick
+      const best = sorted[0];
+      document.getElementById("topPickContainer").innerHTML = `
+        <div class="top-pick">
+          <div class="top-pick-label">⭐ Recommended Now</div>
+          <div class="top-pick-name">${best.name}</div>
+          <div class="top-pick-addr">📍 ${best.address}</div>
+          <div class="top-pick-meta">
+            <span class="pick-chip">🟢 Low Crowd</span>
+            <span class="pick-chip">⏱ ${waitTime(best.crowd)}</span>
+            <span class="pick-chip">✅ ${getBestTime(best.name)}</span>
+          </div>
+          <button class="top-pick-btn" onclick="window.location.href='hospital-check.html'">
+            View Full Details →
+          </button>
+        </div>`;
+
+      // Ranked list
+      const rankClasses = ["r1","r2","r3"];
+      const rankEmojis  = ["🥇","🥈","🥉"];
+      const list = document.getElementById("rankedList");
+      list.innerHTML = sorted.map((h, i) => {
+        const rcls  = rankClasses[i] || "rn";
+        const emoji = rankEmojis[i]  || (i+1);
+        const pct   = { low:20, medium:60, high:90 }[h.crowd];
+        return `
+          <div class="rank-item" onclick="window.location.href='hospital-check.html'">
+            <div class="rank-num ${rcls}">${emoji}</div>
+            <div class="rank-info">
+              <div class="rank-name">${h.name}</div>
+              <div class="rank-addr">📍 ${h.address}</div>
+              <div class="rank-wait">⏱ ${waitTime(h.crowd)} · Best: ${getBestTime(h.name)}</div>
+              <div class="rank-updated">🕐 ${formatTimestamp(h.lastUpdated)}</div>
+            </div>
+            <div class="rank-right">
+              <span class="badge ${h.crowd}">${h.crowd.toUpperCase()}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      // Availability chart
+      const chart = document.getElementById("availChart");
+      chart.innerHTML = sorted.map(h => {
+        const pct   = { low:20, medium:60, high:90 }[h.crowd];
+        const color = crowdColor(h.crowd);
+        return `
+          <div class="avail-row">
+            <div class="avail-name">${h.name}</div>
+            <div class="avail-bar-bg">
+              <div class="avail-bar-fill" style="width:${pct}%;background:${color};"></div>
+            </div>
+            <div class="avail-pct">${pct}%</div>
+          </div>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

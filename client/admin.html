@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrowdCare – Admin Dashboard</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/navbar.css"/>
+  <style>
+    /* ── Admin hero ── */
+    .admin-hero {
+      background:linear-gradient(135deg, #7c3aed, #4f46e5);
+      border-radius:0 0 24px 24px;
+      padding:24px 20px 36px;
+      margin:-24px -16px 24px;
+      color:white;
+      position:relative;
+      overflow:hidden;
+    }
+    .admin-hero::before {
+      content:''; position:absolute;
+      top:-40px; right:-30px;
+      width:160px; height:160px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.08);
+    }
+    .admin-hero-content { position:relative; z-index:1; }
+    .admin-hero .badge-admin {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      background:rgba(255,255,255,0.2);
+      padding:5px 12px;
+      border-radius:99px;
+      font-size:12px;
+      font-weight:600;
+      margin-bottom:10px;
+    }
+    .admin-hero h1 { font-size:22px; font-weight:800; margin-bottom:4px; }
+    .admin-hero p  { font-size:13px; opacity:0.85; }
+
+    /* ── Summary stats ── */
+    .admin-stats {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-bottom:24px;
+    }
+    .as-card {
+      background:white;
+      border-radius:14px;
+      padding:14px 10px;
+      text-align:center;
+      box-shadow:var(--shadow);
+    }
+    .as-icon { font-size:20px; margin-bottom:4px; }
+    .as-val  { font-size:20px; font-weight:800; }
+    .as-lbl  { font-size:10px; color:var(--muted); margin-top:2px; }
+
+    /* ── Hospital management card ── */
+    .hosp-manage-card {
+      background:white;
+      border-radius:16px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      animation:fadeIn 0.35s ease both;
+    }
+    .hmc-top {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      padding:16px 16px 10px;
+    }
+    .hmc-name { font-size:14px; font-weight:700; }
+    .hmc-addr { font-size:11px; color:var(--muted); margin-top:2px; }
+    .hmc-updated {
+      font-size:10px;
+      color:#94a3b8;
+      padding:0 16px;
+      margin-bottom:6px;
+    }
+
+    /* Crowd level selector */
+    .level-selector {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:0;
+      border-top:1px solid var(--border);
+    }
+    .level-btn {
+      padding:12px 6px;
+      border:none;
+      background:white;
+      font-family:var(--font);
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+      transition:all 0.2s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+      border-right:1px solid var(--border);
+    }
+    .level-btn:last-child { border-right:none; }
+    .level-btn:hover { filter:brightness(0.95); }
+
+    .level-btn.active-low    { background:#dcfce7; color:#15803d; }
+    .level-btn.active-medium { background:#fef9c3; color:#92400e; }
+    .level-btn.active-high   { background:#fee2e2; color:#b91c1c; }
+
+    /* Saved tick */
+    .save-tick {
+      display:none;
+      font-size:11px;
+      color:#22c55e;
+      font-weight:700;
+      padding:6px 16px;
+      background:#f0fdf4;
+      border-top:1px solid #dcfce7;
+      animation:fadeIn 0.3s ease;
+    }
+    .save-tick.show { display:block; }
+
+    /* ── Activity Log ── */
+    .log-item {
+      display:flex;
+      gap:12px;
+      padding:12px 0;
+      border-bottom:1px solid var(--border);
+      font-size:12px;
+    }
+    .log-item:last-child { border-bottom:none; }
+    .log-dot {
+      width:8px; height:8px;
+      border-radius:50%;
+      margin-top:4px;
+      flex-shrink:0;
+    }
+    .log-dot.low    { background:#22c55e; }
+    .log-dot.medium { background:#f59e0b; }
+    .log-dot.high   { background:#ef4444; }
+    .log-text { flex:1; color:var(--text); line-height:1.5; }
+    .log-time { color:#94a3b8; white-space:nowrap; font-size:10px; }
+
+    /* ── Messages section ── */
+    .msg-card {
+      background:white;
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:10px;
+      box-shadow:var(--shadow);
+    }
+    .msg-card .msg-from { font-size:13px; font-weight:700; }
+    .msg-card .msg-topic{ font-size:11px; color:var(--primary); margin:2px 0; }
+    .msg-card .msg-body { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5; }
+    .msg-card .msg-time { font-size:10px; color:#94a3b8; margin-top:6px; }
+
+    /* ── Tab bar ── */
+    .tab-bar {
+      display:flex;
+      background:white;
+      border-radius:12px;
+      padding:4px;
+      box-shadow:var(--shadow);
+      margin-bottom:20px;
+      gap:4px;
+    }
+    .tab-btn {
+      flex:1;
+      padding:10px 4px;
+      border:none;
+      background:transparent;
+      border-radius:9px;
+      font-family:var(--font);
+      font-size:12px;
+      font-weight:600;
+      color:var(--muted);
+      cursor:pointer;
+      transition:all 0.2s;
+    }
+    .tab-btn.active {
+      background:var(--primary);
+      color:white;
+      box-shadow:0 2px 8px rgba(14,165,233,0.25);
+    }
+
+    .tab-content { display:none; }
+    .tab-content.active { display:block; animation:fadeIn 0.3s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- Access denied screen (shown while checking) -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="load-icon">🔐</div>
+    <p>Verifying admin access...</p>
+  </div>
+
+  <div id="mainContent" style="display:none;">
+  <div class="page-container">
+
+    <!-- Admin Hero -->
+    <div class="admin-hero">
+      <div class="admin-hero-content">
+        <div class="badge-admin">🔐 Admin Panel</div>
+        <h1>Hospital Dashboard</h1>
+        <p>Manage crowd levels · View messages · Monitor activity</p>
+      </div>
+    </div>
+
+    <!-- Summary stats -->
+    <div class="admin-stats stagger" id="adminStats">
+      <div class="as-card">
+        <div class="as-icon">🏥</div>
+        <div class="as-val" id="aTotal">–</div>
+        <div class="as-lbl">Hospitals</div>
+      </div>
+      <div class="as-card">
+        <div class="as-icon">🟢</div>
+        <div class="as-val" id="aLow">–</div>
+        <div class="as-lbl">Low</div>
+      </div>
+      <div class="as-card">
+        <div class="as-icon">🔴</div>
+        <div class="as-val" id="aHigh">–</div>
+        <div class="as-lbl">High</div>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('hospitals',this)">🏥 Hospitals</button>
+      <button class="tab-btn"        onclick="switchTab('log',this)">📋 Log</button>
+      <button class="tab-btn"        onclick="switchTab('messages',this)">✉️ Messages</button>
+    </div>
+
+    <!-- Tab: Hospitals -->
+    <div class="tab-content active" id="tab-hospitals">
+      <div class="section-label">Update Crowd Levels</div>
+      <div id="adminHospList" class="stagger"></div>
+    </div>
+
+    <!-- Tab: Activity Log -->
+    <div class="tab-content" id="tab-log">
+      <div class="section-label">Recent Updates</div>
+      <div class="card" id="activityLog">
+        <div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Loading logs...</div>
+      </div>
+    </div>
+
+    <!-- Tab: Messages -->
+    <div class="tab-content" id="tab-messages">
+      <div class="section-label">User Messages</div>
+      <div id="messagesList"></div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">🏥 CrowdCare · Admin</div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="hospital-check.html">User View</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <hr class="footer-divider"/>
+      <div class="footer-copy">© 2024 CrowdCare Admin Panel. Restricted Access.</div>
+    </div>
+  </footer>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/hospitals.js"></script>
+  <script>
+    injectNavbar("admin");
+
+    // Activity log in memory
+    let activityLog = [];
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) return;
+
+      // Double-check admin
+      if (!ADMIN_EMAILS.includes(user.email)) {
+        document.getElementById("loadingScreen").innerHTML = `
+          <div class="load-icon">⛔</div>
+          <p style="color:#ef4444;font-weight:700;">Access Denied</p>
+          <p style="font-size:13px;margin-top:8px;">You are not an admin.</p>
+          <a href="home.html" style="color:#0ea5e9;font-size:13px;margin-top:12px;display:block;">← Back to Home</a>`;
+        return;
+      }
+
+      document.getElementById("loadingScreen").style.display = "none";
+      document.getElementById("mainContent").style.display   = "block";
+
+      await seedHospitalsIfEmpty();
+
+      // Real-time listener
+      listenToHospitals(hospitals => {
+        renderAdminCards(hospitals, user.email);
+        updateStats(hospitals);
+      });
+
+      // Load messages
+      loadMessages();
+    });
+
+    // ── Render hospital management cards ──────────────────────
+    function renderAdminCards(hospitals, adminEmail) {
+      const container = document.getElementById("adminHospList");
+      container.innerHTML = hospitals.map(h => `
+        <div class="hosp-manage-card">
+          <div class="hmc-top">
+            <div>
+              <div class="hmc-name">${h.name}</div>
+              <div class="hmc-addr">📍 ${h.address}</div>
+            </div>
+            <span class="badge ${h.crowd}">${h.crowd.toUpperCase()}</span>
+          </div>
+          <div class="hmc-updated">
+            🕐 Last updated: ${formatTimestamp(h.lastUpdated)} · by ${h.updatedBy || 'System'}
+          </div>
+          <div class="level-selector">
+            <button class="level-btn ${h.crowd==='low'?'active-low':''}"
+              onclick="setLevel('${h.id}','low','${h.name}')">
+              🟢 Low
+            </button>
+            <button class="level-btn ${h.crowd==='medium'?'active-medium':''}"
+              onclick="setLevel('${h.id}','medium','${h.name}')">
+              🟡 Medium
+            </button>
+            <button class="level-btn ${h.crowd==='high'?'active-high':''}"
+              onclick="setLevel('${h.id}','high','${h.name}')">
+              🔴 High
+            </button>
+          </div>
+          <div class="save-tick" id="tick-${h.id}">✅ Saved! Crowd level updated.</div>
+        </div>
+      `).join("");
+    }
+
+    // ── Update crowd level ────────────────────────────────────
+    async function setLevel(id, level, name) {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      try {
+        await updateCrowdLevel(id, level, user.email);
+
+        // Show tick
+        const tick = document.getElementById("tick-" + id);
+        if (tick) {
+          tick.classList.add("show");
+          setTimeout(() => tick.classList.remove("show"), 2500);
+        }
+
+        // Add to activity log
+        const logEntry = {
+          hospital: name,
+          level: level,
+          by: user.email,
+          time: new Date()
+        };
+        activityLog.unshift(logEntry);
+        if (activityLog.length > 20) activityLog.pop();
+        renderLog();
+
+      } catch (err) {
+        alert("Update failed: " + err.message);
+      }
+    }
+
+    // ── Stats ──────────────────────────────────────────────────
+    function updateStats(hospitals) {
+      document.getElementById("aTotal").textContent = hospitals.length;
+      document.getElementById("aLow").textContent   = hospitals.filter(h=>h.crowd==="low").length;
+      document.getElementById("aHigh").textContent  = hospitals.filter(h=>h.crowd==="high").length;
+    }
+
+    // ── Activity log renderer ─────────────────────────────────
+    function renderLog() {
+      const logEl = document.getElementById("activityLog");
+      if (activityLog.length === 0) {
+        logEl.innerHTML = `<p style="color:var(--muted);font-size:13px;text-align:center;padding:20px">No updates yet in this session.</p>`;
+        return;
+      }
+      logEl.innerHTML = activityLog.map(e => `
+        <div class="log-item">
+          <div class="log-dot ${e.level}"></div>
+          <div class="log-text">
+            <strong>${e.hospital}</strong> marked as <strong>${e.level.toUpperCase()}</strong>
+            <br/>by ${e.by}
+          </div>
+          <div class="log-time">${e.time.toLocaleTimeString()}</div>
+        </div>
+      `).join("");
+    }
+
+    // ── Load messages ─────────────────────────────────────────
+    async function loadMessages() {
+      const msgList = document.getElementById("messagesList");
+      msgList.innerHTML = `<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Loading...</div>`;
+
+      try {
+        const snap = await db.collection("messages").orderBy("sentAt","desc").limit(15).get();
+        if (snap.empty) {
+          msgList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">✉️</div>
+              <p>No messages yet.</p>
+            </div>`;
+          return;
+        }
+        msgList.innerHTML = snap.docs.map(doc => {
+          const m = doc.data();
+          return `
+            <div class="msg-card">
+              <div class="msg-from">👤 ${m.name} &lt;${m.email}&gt;</div>
+              <div class="msg-topic">📌 ${m.topic}</div>
+              <div class="msg-body">${m.message}</div>
+              <div class="msg-time">🕐 ${m.sentAt ? m.sentAt.toDate().toLocaleString() : 'Just now'}</div>
+            </div>`;
+        }).join("");
+      } catch (err) {
+        msgList.innerHTML = `<p style="color:var(--danger);font-size:13px;text-align:center;padding:20px">
+          Could not load messages: ${err.message}</p>`;
+      }
+    }
+
+    // ── Tab switching ─────────────────────────────────────────
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + tab).classList.add("active");
+      if (tab === "log") renderLog();
+    }
+  </script>
+</body>
+</html>

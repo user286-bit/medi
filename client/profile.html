@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrowdCare – Profile</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/navbar.css"/>
+  <style>
+    /* ── Profile hero ── */
+    .profile-hero {
+      background:linear-gradient(135deg, #0ea5e9, #0369a1);
+      border-radius:0 0 28px 28px;
+      padding:32px 20px 48px;
+      margin:-24px -16px 0;
+      text-align:center;
+      color:white;
+      position:relative;
+      overflow:hidden;
+    }
+    .profile-hero::before {
+      content:''; position:absolute;
+      top:-40px; right:-40px;
+      width:180px; height:180px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.08);
+    }
+    .profile-avatar-wrap {
+      position:relative;
+      display:inline-block;
+      margin-bottom:14px;
+    }
+    .profile-avatar {
+      width:88px; height:88px;
+      border-radius:50%;
+      object-fit:cover;
+      border:4px solid rgba(255,255,255,0.6);
+      box-shadow:0 6px 24px rgba(0,0,0,0.2);
+    }
+    .profile-badge {
+      position:absolute;
+      bottom:4px; right:4px;
+      width:22px; height:22px;
+      border-radius:50%;
+      background:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:11px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.15);
+    }
+    .profile-name { font-size:22px; font-weight:800; margin-bottom:4px; }
+    .profile-email { font-size:13px; opacity:0.85; }
+    .profile-role-chip {
+      display:inline-block;
+      margin-top:10px;
+      padding:5px 14px;
+      background:rgba(255,255,255,0.2);
+      border-radius:99px;
+      font-size:12px;
+      font-weight:600;
+    }
+
+    /* ── Offset card ── */
+    .profile-info-card {
+      background:white;
+      border-radius:20px;
+      padding:20px;
+      margin:-28px 0 20px;
+      box-shadow:0 8px 32px rgba(14,165,233,0.15);
+      position:relative;
+      z-index:1;
+    }
+    .info-row {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px 0;
+      border-bottom:1px solid var(--border);
+      font-size:14px;
+    }
+    .info-row:last-child { border-bottom:none; padding-bottom:0; }
+    .info-row .label { color:var(--muted); font-size:12px; }
+    .info-row .val   { font-weight:600; text-align:right; max-width:65%; word-break:break-all; }
+
+    /* ── Stats ── */
+    .profile-stats {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-bottom:20px;
+    }
+    .ps-card {
+      background:white;
+      border-radius:14px;
+      padding:16px 10px;
+      text-align:center;
+      box-shadow:var(--shadow);
+    }
+    .ps-icon { font-size:22px; margin-bottom:4px; }
+    .ps-val  { font-size:18px; font-weight:800; color:var(--text); }
+    .ps-lbl  { font-size:10px; color:var(--muted); margin-top:2px; }
+
+    /* ── Menu list ── */
+    .menu-list {
+      background:white;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      margin-bottom:20px;
+    }
+    .menu-item {
+      display:flex;
+      align-items:center;
+      padding:16px;
+      border-bottom:1px solid var(--border);
+      cursor:pointer;
+      transition:background 0.15s;
+      text-decoration:none;
+      color:var(--text);
+      gap:14px;
+    }
+    .menu-item:last-child { border-bottom:none; }
+    .menu-item:hover { background:var(--bg); }
+    .menu-icon {
+      width:38px; height:38px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      flex-shrink:0;
+    }
+    .menu-item .m-title { font-size:14px; font-weight:600; }
+    .menu-item .m-sub   { font-size:11px; color:var(--muted); }
+    .menu-item .arrow   { margin-left:auto; color:var(--muted); font-size:12px; }
+
+    /* ── Logout btn ── */
+    .page-logout-btn {
+      width:100%;
+      padding:15px;
+      background:#fff1f2;
+      color:var(--danger);
+      border:2px solid #fecdd3;
+      border-radius:14px;
+      font-family:var(--font);
+      font-weight:700;
+      font-size:15px;
+      cursor:pointer;
+      transition:all 0.2s;
+      margin-bottom:20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    .page-logout-btn:hover {
+      background:var(--danger);
+      color:white;
+      border-color:var(--danger);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="load-icon">👤</div>
+    <p>Loading profile...</p>
+  </div>
+
+  <div id="mainContent" style="display:none;">
+
+    <!-- Profile Hero (full width, no container) -->
+    <div class="profile-hero" id="profileHero">
+      <div style="position:relative;z-index:1;">
+        <div class="profile-avatar-wrap">
+          <img class="profile-avatar" id="profilePhoto" src="" alt="Profile"/>
+          <div class="profile-badge" id="roleBadge">👤</div>
+        </div>
+        <div class="profile-name" id="profileName">Loading...</div>
+        <div class="profile-email" id="profileEmail">...</div>
+        <div class="profile-role-chip" id="profileRoleChip">User</div>
+      </div>
+    </div>
+
+    <div class="page-container">
+
+      <!-- Offset info card -->
+      <div class="profile-info-card">
+        <div class="info-row">
+          <span class="label">Full Name</span>
+          <span class="val" id="infoName">–</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Email</span>
+          <span class="val" id="infoEmail">–</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Signed in With</span>
+          <span class="val">🔑 Google Account</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Account Role</span>
+          <span class="val" id="infoRole">–</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Member Since</span>
+          <span class="val" id="infoSince">–</span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="section-label">Your Activity</div>
+      <div class="profile-stats stagger">
+        <div class="ps-card">
+          <div class="ps-icon">🔍</div>
+          <div class="ps-val" id="statViews">–</div>
+          <div class="ps-lbl">Checks Today</div>
+        </div>
+        <div class="ps-card">
+          <div class="ps-icon">🏥</div>
+          <div class="ps-val" id="statHosp">7</div>
+          <div class="ps-lbl">Hospitals</div>
+        </div>
+        <div class="ps-card">
+          <div class="ps-icon">⏱</div>
+          <div class="ps-val">45m</div>
+          <div class="ps-lbl">Time Saved</div>
+        </div>
+      </div>
+
+      <!-- Menu -->
+      <div class="section-label">Quick Access</div>
+      <div class="menu-list">
+        <a href="hospital-check.html" class="menu-item">
+          <div class="menu-icon" style="background:#e0f2fe;">🏥</div>
+          <div><div class="m-title">Hospital Check</div><div class="m-sub">View live crowd levels</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="suggestions.html" class="menu-item">
+          <div class="menu-icon" style="background:#dcfce7;">💡</div>
+          <div><div class="m-title">Suggestions</div><div class="m-sub">Find least crowded hospitals</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="contact.html" class="menu-item">
+          <div class="menu-icon" style="background:#fef9c3;">📞</div>
+          <div><div class="m-title">Contact & Support</div><div class="m-sub">Get help or report issues</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="admin.html" class="menu-item" id="adminMenuItem" style="display:none;">
+          <div class="menu-icon" style="background:#f3e8ff;">🔐</div>
+          <div><div class="m-title">Admin Dashboard</div><div class="m-sub">Manage hospital crowd data</div></div>
+          <span class="arrow">›</span>
+        </a>
+      </div>
+
+      <!-- Logout -->
+      <button class="page-logout-btn" onclick="logout()">🚪 Sign Out</button>
+
+      <div style="text-align:center;font-size:12px;color:#94a3b8;padding-bottom:10px;">
+        App Version 1.0.0 · CrowdCare
+      </div>
+
+    </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">🏥 CrowdCare</div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="hospital-check.html">Hospital Check</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+      <hr class="footer-divider"/>
+      <div class="footer-copy">© 2024 CrowdCare. All rights reserved.</div>
+    </div>
+  </footer>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script>
+    injectNavbar("profile");
+
+    auth.onAuthStateChanged(user => {
+      if (!user) return;
+
+      document.getElementById("loadingScreen").style.display = "none";
+      document.getElementById("mainContent").style.display   = "block";
+
+      const isAdmin = ADMIN_EMAILS.includes(user.email);
+
+      // Avatar
+      const photo = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName||"User")}&background=0ea5e9&color=fff&size=200`;
+      document.getElementById("profilePhoto").src = photo;
+
+      // Name / email
+      document.getElementById("profileName").textContent  = user.displayName || "User";
+      document.getElementById("profileEmail").textContent = user.email;
+      document.getElementById("infoName").textContent     = user.displayName || "–";
+      document.getElementById("infoEmail").textContent    = user.email;
+
+      // Role
+      const role = isAdmin ? "Admin 🔐" : "User";
+      document.getElementById("infoRole").textContent        = role;
+      document.getElementById("profileRoleChip").textContent = role;
+      document.getElementById("roleBadge").textContent       = isAdmin ? "🔐" : "👤";
+
+      // Member since
+      const created = user.metadata.creationTime
+        ? new Date(user.metadata.creationTime).toLocaleDateString("en-IN", { day:"numeric", month:"long", year:"numeric" })
+        : "Unknown";
+      document.getElementById("infoSince").textContent = created;
+
+      // Admin menu item
+      if (isAdmin) {
+        document.getElementById("adminMenuItem").style.display = "flex";
+        document.getElementById("profileRoleChip").style.background = "rgba(124,58,237,0.3)";
+      }
+
+      // Simulate check count
+      const checks = Math.floor(Math.random() * 8) + 1;
+      document.getElementById("statViews").textContent = checks;
+    });
+  </script>
+</body>
+</html>

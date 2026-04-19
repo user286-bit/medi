@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrowdCare – Home</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/navbar.css"/>
+  <style>
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 60%, #075985 100%);
+      padding: 32px 20px 48px;
+      margin: -24px -16px 24px;
+      border-radius: 0 0 28px 28px;
+      position: relative;
+      overflow: hidden;
+      color: white;
+    }
+    .hero::before {
+      content:''; position:absolute;
+      top:-50px; right:-50px;
+      width:220px; height:220px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.08);
+    }
+    .hero::after {
+      content:''; position:absolute;
+      bottom:-70px; left:-30px;
+      width:250px; height:250px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.05);
+    }
+    .hero-content { position:relative; z-index:1; }
+    .hero-greeting {
+      font-size:13px;
+      font-weight:500;
+      opacity:0.85;
+      margin-bottom:4px;
+    }
+    .hero-name {
+      font-size:22px;
+      font-weight:800;
+      margin-bottom:8px;
+      letter-spacing:-0.3px;
+    }
+    .hero-sub {
+      font-size:13px;
+      opacity:0.8;
+      line-height:1.5;
+      margin-bottom:20px;
+    }
+    .hero-search {
+      display:flex;
+      gap:8px;
+      background:white;
+      border-radius:14px;
+      padding:8px 8px 8px 16px;
+    }
+    .hero-search input {
+      flex:1; border:none; outline:none;
+      font-family:var(--font);
+      font-size:14px;
+      color:var(--text);
+    }
+    .hero-search button {
+      background:var(--primary);
+      color:white;
+      border:none;
+      padding:10px 16px;
+      border-radius:10px;
+      font-weight:600;
+      font-size:13px;
+      font-family:var(--font);
+      transition:background 0.2s;
+    }
+
+    /* ── Quick Stats ── */
+    .stats-row {
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-bottom:24px;
+    }
+    .stat-card {
+      background:white;
+      border-radius:14px;
+      padding:16px 12px;
+      text-align:center;
+      box-shadow:var(--shadow);
+      animation: fadeIn 0.4s ease both;
+    }
+    .stat-card .stat-icon { font-size:22px; margin-bottom:4px; }
+    .stat-card .stat-val  { font-size:20px; font-weight:800; color:var(--text); }
+    .stat-card .stat-lbl  { font-size:10px; color:var(--muted); font-weight:500; margin-top:2px; }
+
+    /* ── Quick Action Buttons ── */
+    .quick-actions {
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-bottom:28px;
+    }
+    .qa-btn {
+      background:white;
+      border-radius:16px;
+      padding:20px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      box-shadow:var(--shadow);
+      text-decoration:none;
+      color:var(--text);
+      transition:all 0.2s;
+      border:2px solid transparent;
+    }
+    .qa-btn:hover {
+      border-color:var(--primary);
+      transform:translateY(-2px);
+      box-shadow:var(--shadow-lg);
+    }
+    .qa-btn .qa-icon {
+      font-size:28px;
+      width:48px; height:48px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .qa-btn .qa-title { font-size:13px; font-weight:700; }
+    .qa-btn .qa-sub   { font-size:11px; color:var(--muted); }
+    .qa-btn.blue  .qa-icon { background:#e0f2fe; }
+    .qa-btn.green .qa-icon { background:#dcfce7; }
+    .qa-btn.orange.qa-icon { background:#fef3c7; }
+    .qa-btn.purple.qa-icon { background:#f3e8ff; }
+
+    /* ── Live Status strip ── */
+    .live-strip {
+      background:white;
+      border-radius:16px;
+      padding:16px;
+      margin-bottom:24px;
+      box-shadow:var(--shadow);
+    }
+    .live-strip-head {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:12px;
+    }
+    .live-strip-head span { font-size:14px; font-weight:700; }
+    .live-dot {
+      width:8px; height:8px;
+      border-radius:50%;
+      background:#22c55e;
+      box-shadow:0 0 0 3px rgba(34,197,94,0.25);
+      animation:livePulse 1.5s infinite;
+      display:inline-block;
+      margin-right:6px;
+    }
+    @keyframes livePulse {
+      0%,100%{ box-shadow:0 0 0 3px rgba(34,197,94,0.25); }
+      50%    { box-shadow:0 0 0 6px rgba(34,197,94,0.10); }
+    }
+    .live-view-all {
+      font-size:12px;
+      color:var(--primary);
+      font-weight:600;
+      text-decoration:none;
+    }
+    .live-item {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:8px 0;
+      border-bottom:1px solid var(--border);
+      font-size:13px;
+    }
+    .live-item:last-child { border-bottom:none; padding-bottom:0; }
+    .live-item-name { font-weight:600; }
+    .live-item-addr { font-size:11px; color:var(--muted); }
+
+    /* ── How it works ── */
+    .how-it-works { margin-bottom:28px; }
+    .step-card {
+      background:white;
+      border-radius:14px;
+      padding:16px;
+      display:flex;
+      align-items:flex-start;
+      gap:14px;
+      margin-bottom:10px;
+      box-shadow:var(--shadow);
+    }
+    .step-num {
+      width:36px; height:36px;
+      background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius:10px;
+      color:white;
+      font-weight:800;
+      font-size:15px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+    .step-title { font-size:13px; font-weight:700; }
+    .step-desc  { font-size:12px; color:var(--muted); margin-top:2px; }
+  </style>
+</head>
+<body>
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="load-icon">🏥</div>
+    <p>Loading CrowdCare...</p>
+  </div>
+
+  <div class="page-container fade-in" id="mainContent" style="display:none;">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-content">
+        <div class="hero-greeting">👋 Good day,</div>
+        <div class="hero-name" id="heroName">Loading...</div>
+        <div class="hero-sub">Check hospital crowds before leaving. Save your time, avoid long waits.</div>
+        <div class="hero-search">
+          <input type="text" id="heroSearch" placeholder="Search a hospital..." />
+          <button onclick="goSearch()">Search</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="section-label">Live Overview</div>
+    <div class="stats-row stagger" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-icon">🏥</div>
+        <div class="stat-val" id="statTotal">–</div>
+        <div class="stat-lbl">Hospitals</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🟢</div>
+        <div class="stat-val" id="statLow">–</div>
+        <div class="stat-lbl">Low Crowd</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔴</div>
+        <div class="stat-val" id="statHigh">–</div>
+        <div class="stat-lbl">High Crowd</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-label">Quick Actions</div>
+    <div class="quick-actions stagger">
+      <a href="hospital-check.html" class="qa-btn blue">
+        <div class="qa-icon">🔍</div>
+        <div class="qa-title">Check Crowd</div>
+        <div class="qa-sub">See live crowd levels</div>
+      </a>
+      <a href="suggestions.html" class="qa-btn green">
+        <div class="qa-icon">💡</div>
+        <div class="qa-title">Suggestions</div>
+        <div class="qa-sub">Least crowded near you</div>
+      </a>
+      <a href="profile.html" class="qa-btn" style="border:2px solid var(--border)">
+        <div class="qa-icon" style="background:#f0f9ff">👤</div>
+        <div class="qa-title">My Profile</div>
+        <div class="qa-sub">View your account</div>
+      </a>
+      <a href="contact.html" class="qa-btn" style="border:2px solid var(--border)">
+        <div class="qa-icon" style="background:#fff7ed">📞</div>
+        <div class="qa-title">Contact Us</div>
+        <div class="qa-sub">Help & support</div>
+      </a>
+    </div>
+
+    <!-- Live Hospital Strip -->
+    <div class="live-strip">
+      <div class="live-strip-head">
+        <span><span class="live-dot"></span>Live Status</span>
+        <a href="hospital-check.html" class="live-view-all">View all →</a>
+      </div>
+      <div id="liveList">
+        <div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Loading...</div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="section-label">How It Works</div>
+    <div class="how-it-works stagger">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">Hospital staff updates crowd level</div>
+          <div class="step-desc">Admin logs in and marks current crowd as Low, Medium, or High.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-title">Data syncs in real-time</div>
+          <div class="step-desc">Firebase instantly updates the crowd status for all users.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-title">You check before leaving</div>
+          <div class="step-desc">Open the app, see the crowd level and best time to visit.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div>
+          <div class="step-title">Visit at the right time</div>
+          <div class="step-desc">Save time, avoid long waits. AI predicts less busy hours.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" id="mainFooter" style="display:none;">
+    <div class="footer-inner">
+      <div class="footer-logo">🏥 CrowdCare</div>
+      <div class="footer-tagline">Smarter hospital visits, less waiting.</div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="hospital-check.html">Hospital Check</a>
+        <a href="suggestions.html">Suggestions</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="profile.html">Profile</a>
+      </div>
+      <hr class="footer-divider"/>
+      <div class="footer-copy">© 2024 CrowdCare. All rights reserved. | Made with ❤️ for better healthcare.</div>
+    </div>
+  </footer>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/hospitals.js"></script>
+  <script>
+    injectNavbar("home");
+
+    // Wait for auth
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) return;
+
+      document.getElementById("loadingScreen").style.display = "none";
+      document.getElementById("mainContent").style.display   = "block";
+      document.getElementById("mainFooter").style.display    = "block";
+
+      // Greeting
+      const hour = new Date().getHours();
+      const greeting = hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+      document.getElementById("heroName").textContent = greeting + ", " + (user.displayName?.split(" ")[0] || "User") + "! 👋";
+
+      // Seed + load hospitals
+      await seedHospitalsIfEmpty();
+      const hospitals = await fetchHospitals();
+
+      // Stats
+      document.getElementById("statTotal").textContent = hospitals.length;
+      document.getElementById("statLow").textContent   = hospitals.filter(h=>h.crowd==="low").length;
+      document.getElementById("statHigh").textContent  = hospitals.filter(h=>h.crowd==="high").length;
+
+      // Live list (top 4)
+      const liveList = document.getElementById("liveList");
+      liveList.innerHTML = "";
+      hospitals.slice(0,4).forEach(h => {
+        liveList.innerHTML += `
+          <div class="live-item">
+            <div>
+              <div class="live-item-name">${h.name}</div>
+              <div class="live-item-addr">📍 ${h.address}</div>
+            </div>
+            <span class="badge ${h.crowd}">${crowdEmoji(h.crowd)} ${h.crowd.toUpperCase()}</span>
+          </div>`;
+      });
+    });
+
+    // Search redirect
+    function goSearch() {
+      const q = document.getElementById("heroSearch").value.trim();
+      if (q) {
+        window.location.href = `hospital-check.html?q=${encodeURIComponent(q)}`;
+      } else {
+        window.location.href = "hospital-check.html";
+      }
+    }
+    document.getElementById("heroSearch").addEventListener("keydown", e => {
+      if (e.key === "Enter") goSearch();
+    });
+  </script>
+</body>
+</html>
